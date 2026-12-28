@@ -37,13 +37,13 @@ Gerenciador visual de serviços do sistema escrito em **Python + customtkinter +
 ```bash
 sudo apt update && sudo apt install -y \
   build-essential git python3 python3-venv python3-pip \
-  python3-tk fakeroot zstd libarchive-tools
+  python3-tk fakeroot patchelf zstd libarchive-tools
 ```
 
 **Arch Linux:**
 
 ```bash
-sudo pacman -S --needed base-devel git python python-virtualenv tk zstd libarchive
+sudo pacman -S --needed base-devel git python python-virtualenv tk patchelf zstd libarchive
 ```
 
 | Pacote | Para quê |
@@ -52,6 +52,7 @@ sudo pacman -S --needed base-devel git python python-virtualenv tk zstd libarchi
 | `git` | clonar o repositório |
 | `python3` + `python3-venv` / `python-virtualenv` | criar a `.venv` (o build cria sozinho) |
 | `python3-tk` / `tk` | runtime do app (janela) |
+| `patchelf` | **obrigatório p/ Nuitka onefile** (ajusta o ELF interpreter do binário) |
 | `fakeroot` | empacotar o `.deb` e o `.pkg.tar.zst` |
 | `zstd` + `libarchive-tools` / `libarchive` | compactar o `.pkg.tar.zst` (`bsdtar` + `zstd`) |
 
