@@ -58,49 +58,43 @@ sudo pacman -S --needed base-devel git python python-virtualenv tk patchelf zstd
 
 Depois disso, `make deb`/`make arch` cuidam do resto sozinhos (criam a venv e instalam as dependências Python dentro dela — veja [Desenvolvimento](#desenvolvimento)).
 
-## Instalação (pacotes prontos)
+## Instalação
 
-### Debian/Ubuntu (.deb)
+### Pacotes prontos (Releases)
 
-```bash
-make deb                                  # gera dist/pyservice_<v>-<rel>_<arch>.deb
-make install-deb                          # instala (resolve dependências via apt)
-```
+Os pacotes `.deb` (Debian e derivados) e `.pkg.tar.zst` (Arch Linux) estão
+disponíveis na página de **Releases** do projeto. Baixe o arquivo e instale:
 
-Ou manualmente — repare no `./` antes do caminho (sem ele o apt trata `dist` como
-pacote e falha):
+**Debian/Ubuntu:**
 
 ```bash
-sudo apt update
-sudo apt install ./dist/pyservice_*.deb
+sudo apt install ./pyservice_<v>-<rel>_<arch>.deb    # o apt resolve as dependências
 ```
 
-> **Use `apt install`, não `dpkg -i`.** O `dpkg -i` **não resolve dependências**
-> (`libxft2`, `libtcl8.6`, `libtk8.6`...) e, se falhar no meio, deixa o pacote
-> "half-installed", quebrando instalações seguintes. Se isso acontecer, repare com:
-> `sudo apt --fix-broken install` antes do `apt install` de novo.
->
-> **Importante (compatibilidade de glibc):** o binário onefile do Nuitka "congela" o
-> glibc do sistema onde foi compilado. Um `.deb` gerado no **Arch (glibc 2.44+)** só
-> roda em distros com glibc igual ou mais nova — **compilado no Arch não roda num
-> Ubuntu com glibc antiga** (`GLIBC_2.44 not found`). Gere o pacote sempre **na
-> distro-alvo** (ou na mais antiga que você quer suportar).
-
-### Arch Linux (.pkg.tar.zst)
+**Arch Linux:**
 
 ```bash
-make arch                                 # gera dist/pyservice-<v>-<rel>-any.pkg.tar.zst
-sudo pacman -U dist/pyservice-*.pkg.tar.zst
+sudo pacman -U pyservice-<v>-<rel>-any.pkg.tar.zst
 ```
 
-Ou via `makepkg` (build a partir do fonte):
+> Use `apt install`, não `dpkg -i`: o apt resolve as dependências
+> (`libxft2`, `libtcl8.6`, `libtk8.6`...) automaticamente; o `dpkg -i` não resolve
+> e, se falhar no meio, deixa o pacote "half-installed". Se isso acontecer, repare
+> com `sudo apt --fix-broken install` e tente de novo.
+
+Após instalar, o aplicativo fica em **Aplicativos → Sistema** (ícone `pyservice`).
+
+### Compilar o pacote você mesmo
 
 ```bash
-makepkg -f -p scripts/arch/PKGBUILD       # na raiz do repositório
-sudo pacman -U pyservice-*.pkg.tar.zst
+make deb                                  # .deb NATIVO — compatível com Debian e derivados
+make arch                                 # .pkg.tar.zst (Arch Linux)
 ```
 
-Após instalar, o aplicativo fica em **Aplicativos → Sistema** (ícone `pyservice`), e o ícone aparece sempre na janela ao abrir.
+O `make deb` gera um pacote nativo que roda em qualquer versão dos derivados Debian
+(usa um container com glibc mínima — requer **Docker ou Podman**). Os artefatos
+ficam em `dist/`. Veja [Desenvolvimento](#desenvolvimento) para os pré-requisitos
+e todos os comandos.
 
 ## Uso
 
@@ -138,7 +132,8 @@ Atalho de menu local (sem instalar): copie `pyservice.desktop` para
 make                 # = make build
 make build           # compila com Nuitka (onefile) → dist/pyservice
 make run             # garante o binário e o executa
-make deb             # gera o pacote .deb
+make deb             # gera o .deb NATIVO (Debian e derivados — via container; requer Docker/Podman)
+make install-deb     # gera (se preciso) e instala o .deb resolvendo as dependências pelo apt
 make arch            # gera o pacote .pkg.tar.zst (Arch)
 make dev             # executa a partir do fonte (venv + src/main.py)
 make clean           # remove dist/, .nuitka-build/, src/icon.py e hicolor

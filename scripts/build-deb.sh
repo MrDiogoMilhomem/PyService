@@ -1,16 +1,74 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# build-deb.sh — compila com Nuitka e empacota o PyService em um .deb.
-# Resultado: dist/pyservice_<versão>-<release>_<arch>.deb
+# build-deb.sh — compila e empacota o PyService em um .deb.
 #
-# Uso:  scripts/build-deb.sh
-# Env:  APP_VERSION=1.0.0  APP_RELEASE=1  MAINTAINER="Nome <email>"
+# Uso:  scripts/build-deb.sh [--native|--local]
+#         --native (padrão): .deb NATIVO, compatível com Debian e derivados.
+#              Compila dentro de um container com glibc mínima (ubuntu:20.04,
+#              glibc 2.31) — o pacote roda em Debian e derivados antigos e novos.
+#         --local: .deb com o glibc da máquina atual (apenas teste rápido).
+#
+# Env:  APP_VERSION  APP_RELEASE  MAINTAINER  DEB_NATIVE_IMAGE
 # ---------------------------------------------------------------------------
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=_common.sh
 source "$DIR/_common.sh"
 
+# ---------------------------------------------------------------------------
+# Build NATIVO (padrão): dentro de um container com glibc antiga.
+# ---------------------------------------------------------------------------
+# Variável GLOBAL para o trap EXIT: com `set -u`, `local` morre no retorno da
+# função e o trap rodaria "stage: variável não associada".
+STAGE_NATIVE=""
+
+build_deb_native() {
+    local container image deb
+    if command -v docker >/dev/null 2>&1; then
+        container="docker"
+    elif command -v podman >/dev/null 2>&1; then
+        container="podman"
+    else
+        die "nem docker nem podman encontrados — necessários para o build nativo."
+    fi
+    $container info >/dev/null 2>&1 || die "$container não está acessível (grupo docker/permissão?)."
+
+    image="${DEB_NATIVE_IMAGE:-ubuntu:20.04}"
+    STAGE_NATIVE="$(mktemp -d)"
+    trap 'rm -rf "$STAGE_NATIVE"' EXIT
+
+    log "Copiando o projeto (sem .venv/.git/dist) para um stage limpo..."
+    tar \
+        --exclude=".git" --exclude=".venv" --exclude="dist" \
+        --exclude=".nuitka-build" --exclude="__pycache__" --exclude="*.pyc" \
+        -C "$ROOT_DIR" -cf - . | tar -C "$STAGE_NATIVE" -xf -
+
+    log "Compilando o .deb em container (glibc mínima → Debian e derivados)..."
+    $container run --rm -v "$STAGE_NATIVE:/build" -w /build "$image" bash -euxo pipefail -c '
+        apt-get update -qq
+        DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            build-essential python3 python3-venv python3-pip python3-tk fakeroot patchelf
+        python3 -m venv .venv
+        # Nuitka pinado: compatível com o Python 3.8 da imagem (não deixar o
+        # requirements-build puxar uma versão que exija Python >= 3.10).
+        ./.venv/bin/pip install --quiet "nuitka==4.4.2" pillow customtkinter darkdetect zstandard
+        FORCE_COMPILE=1 ./scripts/build-deb.sh --local
+    '
+
+    mkdir -p "$OUT_DIR"
+    cp -f "$STAGE_NATIVE"/dist/${BIN_NAME}_*.deb "$OUT_DIR"/ 2>/dev/null || die "nenhum .deb foi gerado dentro do container."
+    deb="$(ls -1t "$OUT_DIR/${BIN_NAME}"_*.deb | head -n1)"
+    log "Pronto! .deb nativo (Debian e derivados): $deb"
+    du -h "$deb"
+}
+
+case "${1:-}" in
+    ""|--native) build_deb_native; exit 0 ;;
+    --local) ;;
+    *) die "opção desconhecida: $1 (use --native ou --local)" ;;
+esac
+
+# ------------------------------- build local -------------------------------
 MAINTAINER="${MAINTAINER:-$(vget MAINTAINER)}"
 MAINTAINER="${MAINTAINER:-PyService Developers <noreply@pyservice.local>}"
 DESCRIPTION="$(vget DESCRIPTION)"

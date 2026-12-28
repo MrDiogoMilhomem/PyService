@@ -33,7 +33,7 @@ build:
 	@echo "==> compilando $(BINARY) (v$(VERSION)-$(RELEASE))"
 	$(SCRIPTS)/build-nuitka.sh
 
-## deb: compila e empacota o .deb (dist/pyservice_<v>-<rel>_<arch>.deb)
+## deb: gera o .deb NATIVO p/ Debian e derivados (build em container com glibc mínima)
 deb:
 	$(SCRIPTS)/build-deb.sh
 
@@ -41,7 +41,7 @@ deb:
 arch:
 	$(SCRIPTS)/build-arch.sh
 
-## install-deb: gera (se preciso) e instala o .deb (Debian/Ubuntu, resolve deps via apt)
+## install-deb: gera (se preciso) e instala o .deb (resolve dependências via apt)
 install-deb: deb
 	$(SCRIPTS)/install-deb.sh
 
