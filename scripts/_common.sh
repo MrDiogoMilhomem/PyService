@@ -9,6 +9,16 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VENV_DIR="$ROOT_DIR/.venv"
 VERSION_FILE="$ROOT_DIR/.version"
 
+# Logging e helpers — definidos ANTES de qualquer uso (bash exige função
+# definida para ser chamada).
+log() { printf "\033[1;36m==> %s\033[0m\n" "$*"; }
+warn() { printf "\033[0;33m(!) %s\033[0m\n" "$*" >&2; }
+die() { printf "\033[0;31mERRO: %s\033[0m\n" "$*" >&2; exit 1; }
+
+require_cmd() {
+    command -v "$1" >/dev/null 2>&1 || die "comando '$1' não encontrado."
+}
+
 # Lê um campo do .version (formato chave=valor), como no neodiscover.
 # Uso: vget VERSION
 vget() { sed -n -E "s/^[[:space:]]*$1=(.*)$/\1/p" "$VERSION_FILE" | head -n1; }
@@ -36,14 +46,6 @@ fi
 OUT_DIR="$ROOT_DIR/dist"
 BUILD_DIR="$ROOT_DIR/.nuitka-build"
 ASSETS_DIR="$ROOT_DIR/assets/icons/hicolor"
-
-log() { printf "\033[1;36m==> %s\033[0m\n" "$*"; }
-warn() { printf "\033[0;33m(!) %s\033[0m\n" "$*" >&2; }
-die() { printf "\033[0;31mERRO: %s\033[0m\n" "$*" >&2; exit 1; }
-
-require_cmd() {
-    command -v "$1" >/dev/null 2>&1 || die "comando '$1' não encontrado."
-}
 
 ensure_python_deps() {
     log "Verificando dependências (runtime + build) na $VENV_DIR ..."
