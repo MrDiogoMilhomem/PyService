@@ -20,13 +20,17 @@ BIN_NAME="${BIN_NAME:-pyservice}"
 APP_VERSION="${APP_VERSION:-$(vget VERSION)}"; APP_VERSION="${APP_VERSION:-1.0.0}"
 APP_RELEASE="${APP_RELEASE:-$(vget RELEASE)}"; APP_RELEASE="${APP_RELEASE:-1}"
 
+# PYTHON aponta sempre para a venv do projeto ($VENV_DIR), a menos que seja
+# forçado por env (PYTHON=/outro/python). Se a venv não existir — ex.: clone
+# git limpo — ela é criada automaticamente aqui.
 PYTHON="${PYTHON:-}"
 if [ -z "${PYTHON}" ]; then
-    if [ -x "$VENV_DIR/bin/python3" ]; then
-        PYTHON="$VENV_DIR/bin/python3"
-    else
-        PYTHON="$(command -v python3 || true)"
+    if [ ! -x "$VENV_DIR/bin/python3" ]; then
+        warn "venv não encontrada ($VENV_DIR) — criando..."
+        command -v python3 >/dev/null 2>&1 || die "python3 não encontrado no sistema."
+        python3 -m venv "$VENV_DIR" || die "falha ao criar a venv em $VENV_DIR (instale o pacote de venv do sistema: python3-venv / python-virtualenv)."
     fi
+    PYTHON="$VENV_DIR/bin/python3"
 fi
 
 OUT_DIR="$ROOT_DIR/dist"
@@ -42,22 +46,12 @@ require_cmd() {
 }
 
 ensure_python_deps() {
-    log "Verificando dependências de build (nuitka, pillow)..."
-    "$PYTHON" - <<'PYEOF'
-import importlib.util, sys
-missing = []
-for m in ("nuitka", "PIL"):
-    if importlib.util.find_spec(m) is None:
-        missing.append(m)
-if missing:
-    sys.exit("MISSING:" + ",".join(missing))
-PYEOF
-    if [ $? -ne 0 ]; then
-        local miss
-        miss="$("$PYTHON" -c "import importlib.util,sys; print(','.join(m for m in ('nuitka','PIL') if importlib.util.find_spec(m) is None))")"
-        warn "Instalando dependências de build ausentes: $miss"
-        "$PYTHON" -m pip install --quiet "$miss"
-    fi
+    log "Verificando dependências (runtime + build) na $VENV_DIR ..."
+    # Instala tudo que o build precisa na venv (idempotente): runtime
+    # (customtkinter, darkdetect) + build (nuitka, pillow).
+    "$PYTHON" -m pip install --quiet \
+        -r "$ROOT_DIR/requirements.txt" \
+        -r "$ROOT_DIR/requirements-build.txt"
 }
 
 prepare_assets() {
@@ -144,10 +138,11 @@ install_pkg_assets() {
 
 # Detecta arquitetura do pacote (.deb)
 deb_arch() {
-    if command -v dpkg >/dev/null 2>&1; then
-        dpkg --print-architecture 2>/dev/null || true
-    fi
     local arch
+    if command -v dpkg >/dev/null 2>&1; then
+        arch="$(dpkg --print-architecture 2>/dev/null || true)"
+        [ -n "$arch" ] && { echo "$arch"; return; }
+    fi
     arch="$(uname -m)"
     case "$arch" in
         x86_64) echo "amd64" ;;

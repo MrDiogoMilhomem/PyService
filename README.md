@@ -104,10 +104,10 @@ NAME=pyservice
 VERSION=1.0.0
 RELEASE=1
 
-MAINTAINER=PyService Developers <noreply@pyservice.local>
-DESCRIPTION=...
-HOMEPAGE=...
-LICENSE=MIT
+MAINTAINER=Diogo Sa <diogomilhomem908@gmail.com>
+DESCRIPTION=Gerenciador de serviços do Linux com interface estilo macOS
+HOMEPAGE=https://github.com/MrDiogoMilhomem/PyService
+LICENSE=GPLv3
 DEPENDS=...
 SECTION=admin
 PRIORITY=optional
@@ -124,11 +124,13 @@ make deb APP_VERSION=1.1.0 APP_RELEASE=2
 ### Compilação manual com Nuitka
 
 ```bash
-pip install -r requirements-build.txt    # só na primeira vez (nuitka, pillow)
 make build
 ```
 
-O binário é autocontido (não precisa de Python instalado). Variáveis de build:
+O build **cria a venv automaticamente** se ela não existir (`python3 -m venv .venv`) e
+**instala as dependências nela sozinho** (runtime+build: `customtkinter`, `darkdetect`,
+`nuitka`, `pillow`) — funciona num clone git limpo, sem preparar nada antes. O binário
+é autocontido (não precisa de Python instalado). Variáveis de build:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
@@ -166,7 +168,7 @@ PyService/
 ├── pyservice.desktop      # Entrada de menu (layout instalado)
 ├── requirements.txt       # Runtime (customtkinter, darkdetect)
 ├── requirements-build.txt # Build (nuitka, pillow)
-├── LICENSE                # MIT
+├── LICENSE                # GPLv3
 └── README.md
 ```
 
@@ -192,4 +194,4 @@ A criação de serviços (`+ Criar Serviço`) gera unidades **systemd** e fica d
 
 > Este projeto está licenciado sob a GNU License v3.0 (GPL-3.0). Consulte o arquivo LICENSE para obter detalhes.
 
-[![License: GPL 32](https://img.shields.io/badge/License-GPL_v2-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
