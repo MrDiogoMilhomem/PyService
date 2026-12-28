@@ -18,6 +18,11 @@ APP_VERSION := $(VERSION)
 APP_RELEASE := $(RELEASE)
 export APP_VERSION APP_RELEASE
 
+# Núcleos usados pelo Nuitka (--jobs). Default: todos os núcleos da máquina.
+# Customize com:  make deb NUITKA_JOBS=4
+NUITKA_JOBS ?= $(shell nproc 2>/dev/null || echo 4)
+export NUITKA_JOBS
+
 .PHONY: all build deb arch run dev clean help
 
 ## all: compila o binário Nuitka (padrão)

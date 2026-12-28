@@ -168,6 +168,7 @@ O build **cria a venv automaticamente** se ela não existir (`python3 -m venv .v
 |---|---|---|
 | `APP_VERSION` | `VERSION` do `.version` | Versão do pacote |
 | `APP_RELEASE` | `RELEASE` do `.version` | Release do pacote (deb/arch) |
+| `NUITKA_JOBS` | `nproc` (todos os núcleos) | Núcleos usados pelo Nuitka (`--jobs`) — ex.: `make deb NUITKA_JOBS=4` |
 | `PYTHON` | `.venv/bin/python3` | Intérprete usado no build |
 | `FORCE_COMPILE` | `0` | `1` força recompilar o binário Nuitka |
 

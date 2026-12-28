@@ -30,6 +30,9 @@ BIN_NAME="${BIN_NAME:-pyservice}"
 APP_VERSION="${APP_VERSION:-$(vget VERSION)}"; APP_VERSION="${APP_VERSION:-1.0.0}"
 APP_RELEASE="${APP_RELEASE:-$(vget RELEASE)}"; APP_RELEASE="${APP_RELEASE:-1}"
 
+# Núcleos usados pelo Nuitka (--jobs). Padrão: todos os núcleos da máquina.
+NUITKA_JOBS="${NUITKA_JOBS:-$(nproc 2>/dev/null || echo 4)}"
+
 # PYTHON aponta sempre para a venv do projeto ($VENV_DIR), a menos que seja
 # forçado por env (PYTHON=/outro/python). Se a venv não existir — ex.: clone
 # git limpo — ela é criada automaticamente aqui.
@@ -67,11 +70,12 @@ compile_nuitka() {
     ensure_python_deps
     mkdir -p "$OUT_DIR"
 
-    log "Compilando com Nuitka (onefile, plugin tk-inter)..."
+    log "Compilando com Nuitka (onefile, plugin tk-inter, $NUITKA_JOBS jobs)..."
     "$PYTHON" -m nuitka \
         --onefile \
         --enable-plugin=tk-inter \
         --include-package-data=customtkinter \
+        --jobs="$NUITKA_JOBS" \
         --output-filename="$BIN_NAME" \
         --product-name="$APP_NAME" \
         --product-version="$APP_VERSION" \
