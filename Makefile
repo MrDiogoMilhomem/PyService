@@ -41,6 +41,10 @@ deb:
 arch:
 	$(SCRIPTS)/build-arch.sh
 
+## install-deb: gera (se preciso) e instala o .deb (Debian/Ubuntu, resolve deps via apt)
+install-deb: deb
+	$(SCRIPTS)/install-deb.sh
+
 ## run: garante o binário e o executa
 run: build
 	@echo "==> executando ./dist/$(BINARY)"

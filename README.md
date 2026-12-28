@@ -64,8 +64,21 @@ Depois disso, `make deb`/`make arch` cuidam do resto sozinhos (criam a venv e in
 
 ```bash
 make deb                                  # gera dist/pyservice_<v>-<rel>_<arch>.deb
+make install-deb                          # instala (resolve dependências via apt)
+```
+
+Ou manualmente — repare no `./` antes do caminho (sem ele o apt trata `dist` como
+pacote e falha):
+
+```bash
+sudo apt update
 sudo apt install ./dist/pyservice_*.deb
 ```
+
+> **Use `apt install`, não `dpkg -i`.** O `dpkg -i` **não resolve dependências**
+> (`libxft2`, `libtcl8.6`, `libtk8.6`...) e, se falhar no meio, deixa o pacote
+> "half-installed", quebrando instalações seguintes. Se isso acontecer, repare com:
+> `sudo apt --fix-broken install` antes do `apt install` de novo.
 
 ### Arch Linux (.pkg.tar.zst)
 
