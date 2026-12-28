@@ -9,6 +9,7 @@
 #
 # Uso:  scripts/install-deb.sh     (ou)    make install-deb
 # ---------------------------------------------------------------------------
+
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=_common.sh
@@ -20,7 +21,7 @@ DEB="$(ls -1t "$OUT_DIR/${BIN_NAME}"_*.deb 2>/dev/null | head -n1 || true)"
 [ -n "$DEB" ] || die "nenhum .deb encontrado em $OUT_DIR — rode 'make deb' antes."
 
 log "Instalando $DEB (resolvendo dependências com apt)..."
-warn "Atualizando índices do apt ($(basename "$DEB"))..."
+warn "Atualizando índices do apt..."
 sudo apt-get update || warn "apt update falhou — tentando com os índices atuais."
 
 if sudo apt-get install -y "$DEB"; then

@@ -79,6 +79,12 @@ sudo apt install ./dist/pyservice_*.deb
 > (`libxft2`, `libtcl8.6`, `libtk8.6`...) e, se falhar no meio, deixa o pacote
 > "half-installed", quebrando instalações seguintes. Se isso acontecer, repare com:
 > `sudo apt --fix-broken install` antes do `apt install` de novo.
+>
+> **Importante (compatibilidade de glibc):** o binário onefile do Nuitka "congela" o
+> glibc do sistema onde foi compilado. Um `.deb` gerado no **Arch (glibc 2.44+)** só
+> roda em distros com glibc igual ou mais nova — **compilado no Arch não roda num
+> Ubuntu com glibc antiga** (`GLIBC_2.44 not found`). Gere o pacote sempre **na
+> distro-alvo** (ou na mais antiga que você quer suportar).
 
 ### Arch Linux (.pkg.tar.zst)
 
