@@ -22,9 +22,40 @@ Gerenciador visual de serviços do sistema escrito em **Python + customtkinter +
 
 ## Requisitos
 
+### Usar (pacotes prontos)
+
 - Linux com um dos: systemd, OpenRC, runit, SysVinit, s6 ou dinit
 - `pkexec` (polkit) ou `sudo` para as ações que exigem root
-- `tk` (pacote do sistema; no Arch: `sudo pacman -S tk`)
+- `tk` — dependência de runtime (resolvida automaticamente na instalação do pacote via `Depends`/`depend`)
+
+### Compilar / desenvolver (do fonte)
+
+`make`, `git` e o resto das ferramentas de build **não vêm por padrão** em nenhuma distro — instale antes:
+
+**Ubuntu / Debian:**
+
+```bash
+sudo apt update && sudo apt install -y \
+  build-essential git python3 python3-venv python3-pip \
+  python3-tk fakeroot zstd libarchive-tools
+```
+
+**Arch Linux:**
+
+```bash
+sudo pacman -S --needed base-devel git python python-virtualenv tk zstd libarchive
+```
+
+| Pacote | Para quê |
+|---|---|
+| `build-essential` / `base-devel` | `make`, `gcc`, `fakeroot` e afins |
+| `git` | clonar o repositório |
+| `python3` + `python3-venv` / `python-virtualenv` | criar a `.venv` (o build cria sozinho) |
+| `python3-tk` / `tk` | runtime do app (janela) |
+| `fakeroot` | empacotar o `.deb` e o `.pkg.tar.zst` |
+| `zstd` + `libarchive-tools` / `libarchive` | compactar o `.pkg.tar.zst` (`bsdtar` + `zstd`) |
+
+Depois disso, `make deb`/`make arch` cuidam do resto sozinhos (criam a venv e instalam as dependências Python dentro dela — veja [Desenvolvimento](#desenvolvimento)).
 
 ## Instalação (pacotes prontos)
 
