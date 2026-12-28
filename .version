@@ -1,0 +1,15 @@
+# PyService — arquivo de versão (chave=valor)
+# Usado pelo Makefile e pelos scripts de build (scripts/*.sh).
+NAME=pyservice
+VERSION=1.0.0
+RELEASE=1
+
+MAINTAINER=Diogo Sa <diogomilhomem908@gmail.com>
+DESCRIPTION=Gerenciador de serviços do Linux com interface estilo macOS (systemd, OpenRC, runit, SysVinit, s6 e dinit)
+HOMEPAGE=https://github.com/MrDiogoMilhomem/PyService
+LICENSE=GPLv3
+
+# Dependências do pacote (.deb: libs do Tk/X11)
+DEPENDS=libc6, libx11-6, libxext6, libxrender1, libxft2, libfontconfig1, libfreetype6, libtcl8.6, libtk8.6
+SECTION=admin
+PRIORITY=optional

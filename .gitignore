@@ -1,0 +1,4 @@
+dist/
+.venv/
+.nuitka-build
+*.xml

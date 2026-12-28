@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PyService
+Comment=Gerenciador de serviços do Linux (systemd, OpenRC, runit, SysVinit, s6, dinit)
+Exec=/usr/bin/pyservice
+Icon=pyservice
+Terminal=false
+Categories=System;Settings;Utility;
+Keywords=systemd;openrc;runit;sysvinit;s6;dinit;service;daemon;manager;
+StartupNotify=true

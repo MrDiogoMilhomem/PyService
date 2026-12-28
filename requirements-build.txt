@@ -1,0 +1,7 @@
+# PyService — dependências de BUILD
+# Necessárias apenas para compilar o binário (Nuitka) e gerar os ícones
+# (src/icon.py + assets/icons/hicolor) via tools/prepare_assets.py.
+# Não são necessárias para rodar o app a partir do fonte.
+
+nuitka>=4.4.0          # compilador Python → binário autocontido (venv: 4.4.2)
+pillow>=10.0.0         # geração dos ícones (venv: 13.0.0)

@@ -1,0 +1,20 @@
+#!/bin/bash
+# PyService Launcher Script (desenvolvimento)
+# Em instalações empacotadas use o binário: dist/pyservice ou /usr/bin/pyservice
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+if [ -d ".venv" ]; then
+    source .venv/bin/activate
+elif [ -d "venv" ]; then
+    source venv/bin/activate
+else
+    echo "Criando ambiente virtual..."
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    pip install -r requirements-build.txt
+fi
+
+python src/main.py

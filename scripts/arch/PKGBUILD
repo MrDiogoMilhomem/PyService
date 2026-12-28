@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------------------
+# PKGBUILD — build do PyService via makepkg (a partir do fonte).
+#
+# 1) Gere o tarball do fonte (na raiz do repositório):
+#      tar -czf ../pyservice-1.0.0.tar.gz \
+#          --transform='s,^,pyservice-1.0.0/,' $(ls)
+#
+# 2) Coloque o tarball na MESMA pasta deste PKGBUILD ou em ~/abs:
+#      mkdir -p ~/abs/pyservice && cp pyservice-1.0.0.tar.gz build/arch/PKGBUILD ~/abs/pyservice/
+#
+# 3) Construir e instalar:
+#      cd ~/abs/pyservice
+#      makepkg -f
+#      sudo pacman -U pyservice-1.0.0-1-any.pkg.tar.zst
+#
+# O build cria uma venv própria e compila o binário autocontido com Nuitka.
+# ---------------------------------------------------------------------------
+
+pkgname=pyservice
+pkgbase=pyservice
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Gerenciador de serviços do Linux com interface estilo macOS (systemd, OpenRC, runit, SysVinit, s6 e dinit)"
+arch=('any')
+url="https://example.com/pyservice"
+license=('MIT')
+depends=('tk' 'polkit')
+optdepends=(
+  'openrc: suporte a OpenRC'
+  'runit: suporte a runit'
+  's6: suporte a s6'
+  'dinit: suporte a dinit'
+  'sysvinit: suporte a SysVinit'
+)
+makedepends=('python' 'python-pip' 'gcc' 'zstd' 'python-virtualenv')
+options=(!strip)
+source=("$pkgname-$pkgver.tar.gz")
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    python -m venv .venv
+    ./.venv/bin/pip install --quiet nuitka pillow customtkinter
+    APP_VERSION="$pkgver" PYTHON="$PWD/.venv/bin/python3" ./scripts/build-nuitka.sh
+}
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm755 dist/$pkgname "$pkgdir/usr/bin/$pkgname"
+    install -Dm644 pyservice.desktop \
+        "$pkgdir/usr/share/applications/$pkgname.desktop"
+    install -Dm644 README.md \
+        "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -Dm644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    for size_dir in "$srcdir/$pkgname-$pkgver"/assets/icons/hicolor/*; do
+        size="$(basename "$size_dir")"
+        install -Dm644 "$size_dir/$pkgname.png" \
+            "$pkgdir/usr/share/icons/hicolor/$size/apps/$pkgname.png"
+    done
+}

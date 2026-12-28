@@ -1,0 +1,6 @@
+# PyService — dependências de RUNTIME
+# Necessárias para rodar o app (fonte via venv) e o binário de desenvolvimento.
+# Para compilar/empacotar (Nuitka + ícones), veja requirements-build.txt.
+
+customtkinter>=5.2.0   # UI (lista a venv em: 6.0.0)
+darkdetect>=0.8.0      # tema claro/escuro reativo (sem ele o app usa fallback)
